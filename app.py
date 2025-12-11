@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 from flask import Flask, jsonify, request, send_from_directory
+from flask_cors import CORS
+from dotenv import load_dotenv
 import threading, os
 from modules import scheduler, db
 
+# Carregar variáveis de ambiente
+load_dotenv()
+
 app = Flask(__name__, static_folder='frontend', static_url_path='')
+CORS(app)  # Habilitar CORS para desenvolvimento
 
 def start_scheduler():
     scheduler.start_scheduler()
@@ -494,8 +500,18 @@ def linkedin_metrics():
         return jsonify({"error": str(e)}), 500
 
 
+# ===== REGISTER MODERN ANALYTICS ROUTES =====
+try:
+    from modules.api_routes import register_analytics_routes
+    register_analytics_routes(app)
+    db.log('info', 'Modern analytics routes registered')
+except Exception as e:
+    db.log('warn', f'Analytics routes not available: {str(e)}')
+
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8000))
     print('Starting HumaniQ Pulse (zero-cost) on port', port)
+    print('Dashboard moderno: http://localhost:8000/dashboard.html')
+    print('Interface legada: http://localhost:8000/index.html')
     app.run(host='0.0.0.0', port=port, debug=True)

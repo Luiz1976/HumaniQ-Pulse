@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HumaniQ Pulse - Dashboard Moderno</title>
+
+  <!-- Chart.js para gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #13131a;
+      --bg-card: #1a1a24;
+      --bg-hover: #22222e;
+      --border: rgba(255, 255, 255, 0.06);
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b0;
+      --text-muted: #6b6b7a;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-purple: #8b5cf6;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Layout Grid */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      position: fixed;
+      height: 100vh;
+      width: 280px;
+      overflow-y: auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .logo h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .logo span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Navigation */
+    .nav-section {
+      margin-bottom: 2rem;
+    }
+
+    .nav-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      margin-bottom: 0.25rem;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--accent-blue);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 280px;
+      padding: 2rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.8;
+    }
+
+    .stat-icon.blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+    .stat-icon.green { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+    .stat-icon.purple { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+    .stat-icon.red { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-change {
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .stat-change.positive { color: var(--accent-green); }
+    .stat-change.negative { color: var(--accent-red); }
+
+    /* Chart Cards */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .chart-filter {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.375rem 0.75rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: white;
+    }
+
+    /* Button Styles */
+    .btn {
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card);
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: var(--bg-secondary);
+    }
+
+    th {
+      text-align: left;
+      padding: 1rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9375rem;
+    }
+
+    tbody tr {
+      transition: background 0.2s;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Badge */
+    .badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge.success {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+    }
+
+    .badge.warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-yellow);
+    }
+
+    .badge.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">
+          <i data-lucide="zap" style="width: 20px; height: 20px;"></i>
+        </div>
+        <div>
+          <h1>HumaniQ</h1>
+          <span>Pulse Dashboard</span>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-section">
+          <div class="nav-title">Principal</div>
+          <a href="#" class="nav-item active" onclick="showView('overview')">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Visao Geral</span>
+          </a>
+          <a href="#" class="nav-item" onclick="showView('instagram')">
+            <i data-lucide="instagram"></i>
+            <span>Instagram</span>
+          </a>
+          <a href="#" class="nav-item" onclick="showView('linkedin')">
+            <i data-lucide="linkedin"></i>
+            <span>LinkedIn</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">Dados</div>
+          <a href="#" class="nav-item" onclick="showView('posts')">
+            <i data-lucide="file-text"></i>
+            <span>Posts</span>
+          </a>
+          <a href="#" class="nav-item" onclick="showView('comments')">
+            <i data-lucide="message-square"></i>
+            <span>Comentarios</span>
+          </a>
+          <a href="#" class="nav-item" onclick="showView('analytics')">
+            <i data-lucide="bar-chart-2"></i>
+            <span>Analytics</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">Configuracoes</div>
+          <a href="#" class="nav-item" onclick="showView('settings')">
+            <i data-lucide="settings"></i>
+            <span>Configuracoes</span>
+          </a>
+          <a href="#" class="nav-item" onclick="showView('blacklist')">
+            <i data-lucide="shield-off"></i>
+            <span>Blacklist</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Overview -->
+      <div id="overview-view">
+        <div class="header">
+          <div>
+            <h2>Visao Geral</h2>
+            <p style="color: var(--text-secondary); margin-top: 0.25rem;">Monitoramento em tempo real</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="refreshData()">
+              <i data-lucide="refresh-cw" style="width: 16px;"></i>
+              Atualizar
+            </button>
+            <button class="btn btn-primary" onclick="exportData()">
+              <i data-lucide="download" style="width: 16px;"></i>
+              Exportar
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <div>
+                <div class="stat-label">Posts Hoje</div>
+                <div class="stat-value" id="postsToday">0</div>
+              </div>
+              <div class="stat-icon blue">
+                <i data-lucide="file-text"></i>
+              </div>
+            </div>
+            <div class="stat-change positive">
+              <i data-lucide="trending-up" style="width: 14px;"></i>
+              <span>12% vs ontem</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div>
+                <div class="stat-label">Comentarios</div>
+                <div class="stat-value" id="commentsToday">0</div>
+              </div>
+              <div class="stat-icon green">
+                <i data-lucide="message-square"></i>
+              </div>
+            </div>
+            <div class="stat-change positive">
+              <i data-lucide="trending-up" style="width: 14px;"></i>
+              <span>8% vs ontem</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div>
+                <div class="stat-label">Taxa de Conversao</div>
+                <div class="stat-value">45%</div>
+              </div>
+              <div class="stat-icon purple">
+                <i data-lucide="target"></i>
+              </div>
+            </div>
+            <div class="stat-change positive">
+              <i data-lucide="trending-up" style="width: 14px;"></i>
+              <span>5% vs ontem</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div>
+                <div class="stat-label">Pendentes</div>
+                <div class="stat-value" id="pendingPosts">0</div>
+              </div>
+              <div class="stat-icon red">
+                <i data-lucide="clock"></i>
+              </div>
+            </div>
+            <div class="stat-change negative">
+              <i data-lucide="trending-down" style="width: 14px;"></i>
+              <span>Aguardando</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Atividade Semanal</h3>
+              <div class="chart-filter">
+                <button class="filter-btn active">7d</button>
+                <button class="filter-btn">30d</button>
+                <button class="filter-btn">90d</button>
+              </div>
+            </div>
+            <canvas id="activityChart"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Plataformas</h3>
+            </div>
+            <canvas id="platformChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Posts Table -->
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">Posts Recentes</h3>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Plataforma</th>
+                <th>Autor</th>
+                <th>Palavras-chave</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th>Acoes</th>
+              </tr>
+            </thead>
+            <tbody id="recentPostsTable">
+              <tr>
+                <td colspan="6" class="loading">Carregando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Navigation
+    function showView(view) {
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      event.target.closest('.nav-item').classList.add('active');
+
+      console.log('Showing view:', view);
+    }
+
+    // Data Management
+    async function loadData() {
+      try {
+        const response = await fetch('/api/listener/metrics');
+        const data = await response.json();
+
+        updateStats(data);
+        updateCharts(data);
+        loadRecentPosts();
+      } catch (error) {
+        console.error('Error loading data:', error);
+      }
+    }
+
+    function updateStats(data) {
+      document.getElementById('postsToday').textContent = data.postsToday || 0;
+      document.getElementById('commentsToday').textContent = data.commentsToday || 0;
+      document.getElementById('pendingPosts').textContent = data.pendingPosts || 0;
+    }
+
+    // Charts
+    let activityChart, platformChart;
+
+    function initCharts() {
+      // Activity Chart
+      const activityCtx = document.getElementById('activityChart');
+      activityChart = new Chart(activityCtx, {
+        type: 'line',
+        data: {
+          labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'],
+          datasets: [{
+            label: 'Posts',
+            data: [12, 19, 15, 25, 22, 30, 28],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.4,
+            fill: true
+          }, {
+            label: 'Comentarios',
+            data: [8, 12, 10, 15, 14, 18, 16],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              labels: { color: '#a0a0b0' }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(255, 255, 255, 0.06)' },
+              ticks: { color: '#a0a0b0' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#a0a0b0' }
+            }
+          }
+        }
+      });
+
+      // Platform Chart
+      const platformCtx = document.getElementById('platformChart');
+      platformChart = new Chart(platformCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Instagram', 'LinkedIn'],
+          datasets: [{
+            data: [65, 35],
+            backgroundColor: ['#3b82f6', '#8b5cf6'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#a0a0b0', padding: 20 }
+            }
+          }
+        }
+      });
+    }
+
+    function updateCharts(data) {
+      // Update with real data when available
+      if (activityChart && data.weeklyActivity) {
+        activityChart.data.datasets[0].data = data.weeklyActivity.posts;
+        activityChart.data.datasets[1].data = data.weeklyActivity.comments;
+        activityChart.update();
+      }
+
+      if (platformChart && data.platformStats) {
+        platformChart.data.datasets[0].data = [
+          data.platformStats.instagram || 0,
+          data.platformStats.linkedin || 0
+        ];
+        platformChart.update();
+      }
+    }
+
+    async function loadRecentPosts() {
+      try {
+        const response = await fetch('/api/listener/posts?limit=10');
+        const data = await response.json();
+
+        const tbody = document.getElementById('recentPostsTable');
+        tbody.innerHTML = '';
+
+        if (data.posts && data.posts.length > 0) {
+          data.posts.forEach(post => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>
+                <span class="badge ${post.platform === 'instagram' ? 'success' : 'warning'}">
+                  ${post.platform}
+                </span>
+              </td>
+              <td>${post.username || post.author || 'Desconhecido'}</td>
+              <td>${post.keywords_found ? post.keywords_found.join(', ') : '-'}</td>
+              <td>
+                <span class="badge ${post.commented ? 'success' : 'warning'}">
+                  ${post.commented ? 'Comentado' : 'Pendente'}
+                </span>
+              </td>
+              <td>${new Date(post.found_at).toLocaleDateString('pt-BR')}</td>
+              <td>
+                <a href="${post.url}" target="_blank" class="btn btn-secondary" style="padding: 0.375rem 0.75rem;">
+                  Ver Post
+                </a>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Nenhum post encontrado</td></tr>';
+        }
+      } catch (error) {
+        console.error('Error loading posts:', error);
+      }
+    }
+
+    function refreshData() {
+      loadData();
+    }
+
+    function exportData() {
+      alert('Funcionalidade de exportacao em desenvolvimento');
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      loadData();
+
+      // Auto-refresh every 30 seconds
+      setInterval(loadData, 30000);
+    });
+  </script>
+</body>
+</html>
