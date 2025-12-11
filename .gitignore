@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Env
+venv/
+env/
+ENV/
+.env
+
+# Storage / Secrets
+storage/*.json
+!storage/.gitkeep
+storage/logs.json
+storage/linkedin_cookies.json
+storage/ig_session.json
+storage/config.json
+storage/outbox.json
+storage/comment_history.json
+storage/monitored_posts.json
+storage/posts/*
+
+# Playwright
+test-results/
+
+# Editor
+.vscode/
+.idea/

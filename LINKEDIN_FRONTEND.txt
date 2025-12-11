@@ -1,0 +1,188 @@
+Perfeito! Agora devido ao tamanho do código frontend, vou criar um arquivo separado para o LinkedIn e depois integrá-lo. Vou criar `frontend/linkedin_section.html`:
+
+```html
+<!-- LINKEDIN LISTENER SECTION -->
+<div style="margin-bottom: 2.5rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(10, 102, 194, 0.1), rgba(0, 119, 181, 0.1)); border-radius: 12px; border: 1px solid var(--border-color);">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+      <h2 style="margin: 0;">💼 Escuta Ativa LinkedIn</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0 0 0;">Monitoramento profissional B2B</p>
+    </div>
+    <button id="linkedinToggleBtn" class="toggle-btn" onclick="toggleLinkedIn()" style="min-width: 180px;">
+      <div class="dot"></div>
+      <span id="linkedinToggleText">Carregando...</span>
+    </button>
+  </div>
+
+  <!-- LinkedIn Login Button -->
+  <div style="margin-bottom: 1.5rem;">
+    <button id="linkedinLoginBtn" onclick="showLinkedInLogin()" class="toggle-btn" style="background: #0a66c2; color: white; border: none;">
+      🔗 Conectar LinkedIn
+    </button>
+  </div>
+
+  <!-- LinkedIn Metrics -->
+  <div class="metrics-grid" style="margin-bottom: 1.5rem;">
+    <div class="card">
+      <h3>Posts Encontrados Hoje</h3>
+      <div class="value" id="linkedinPostsToday">0</div>
+    </div>
+    <div class="card">
+      <h3>Comentários Hoje</h3>
+      <div class="value" id="linkedinCommentsToday">0</div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+        Limite: <span id="linkedinMaxComments">15</span>/dia
+      </div>
+    </div>
+    <div class="card">
+      <h3>Posts Pendentes</h3>
+      <div class="value" id="linkedinPendingPosts">0</div>
+    </div>
+    <div class="card">
+      <h3>Total Monitorados</h3>
+      <div class="value" id="linkedinTotalPosts">0</div>
+    </div>
+  </div>
+
+  <!-- LinkedIn Controls -->
+  <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+    <button onclick="linkedinScanNow()" class="toggle-btn" style="background: #0a66c2; color: white; border: none;">
+      🔍 Buscar Agora
+    </button>
+    <button onclick="showLinkedInConfig()" class="toggle-btn">
+      ⚙️ Configurações
+    </button>
+    <button onclick="showLinkedInBlacklist()" class="toggle-btn">
+      🚫 Blacklist
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1rem;">
+    <button id="linkedinTabPosts" onclick="switchLinkedInTab('posts')" style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-main); cursor: pointer; border-bottom: 2px solid #0a66c2; font-weight: 600;">
+      Posts Monitorados
+    </button>
+    <button id="linkedinTabComments" onclick="switchLinkedInTab('comments')" style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;">
+      Histórico de Comentários
+    </button>
+    <button id="linkedinTabNotifications" onclick="switchLinkedInTab('notifications')" style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;">
+      🔔 Notificações
+    </button>
+  </div>
+
+  <!-- Posts Tab -->
+  <div id="linkedinPostsTab" style="display: block;">
+    <div id="linkedinPostsList" class="post-list">
+      <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+    </div>
+  </div>
+
+  <!-- Comments Tab -->
+  <div id="linkedinCommentsTab" style="display: none;">
+    <div id="linkedinCommentsList" class="post-list">
+      <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+    </div>
+  </div>
+
+  <!-- Notifications Tab -->
+  <div id="linkedinNotificationsTab" style="display: none;">
+    <div id="linkedinNotificationsList" class="post-list">
+      <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- LinkedIn Login Modal -->
+<div id="linkedinLoginModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center;">
+  <div style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 500px; width: 90%; border: 1px solid var(--border-color);">
+    <h2 style="margin-top: 0;">🔗 Conectar ao LinkedIn</h2>
+    
+    <div style="margin: 1.5rem 0;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email do LinkedIn</label>
+      <input type="email" id="linkedinEmail" placeholder="seu@email.com" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+    </div>
+
+    <div style="margin: 1.5rem 0;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Senha</label>
+      <input type="password" id="linkedinPassword" placeholder="••••••••" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+    </div>
+
+    <p style="background: rgba(10, 102, 194, 0.1); padding: 0.75rem; border-radius: 6px; margin-top: 1rem; font-size: 0.85rem;">
+      💡 <strong>Dica:</strong> Use uma conta profissional dedicada para automação.
+    </p>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <button onclick="closeLinkedInLogin()" style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+        Cancelar
+      </button>
+      <button onclick="proceedLinkedInLogin()" style="flex: 1; padding: 0.75rem; background: #0a66c2; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600;">
+        Conectar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LinkedIn Config Modal -->
+<div id="linkedinConfigModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; overflow-y: auto;">
+  <div style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; border: 1px solid var(--border-color); margin: 2rem auto;">
+    <h2 style="margin-top: 0;">⚙️ Configurações LinkedIn</h2>
+    
+    <div style="margin: 1.5rem 0;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Delay entre comentários (minutos)</label>
+      <input type="number" id="linkedinConfigDelayComments" min="5" max="120" value="30" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+    </div>
+
+    <div style="margin: 1.5rem 0;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Limite diário de comentários</label>
+      <input type="number" id="linkedinConfigMaxComments" min="1" max="100" value="15" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+    </div>
+
+    <div style="margin: 1.5rem 0;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Posts por busca</label>
+      <input type="number" id="linkedinConfigMaxPosts" min="5" max="50" value="30" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <button onclick="closeLinkedInConfig()" style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+        Cancelar
+      </button>
+      <button onclick="saveLinkedInConfig()" style="flex: 1; padding: 0.75rem; background: #0a66c2; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600;">
+        Salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LinkedIn Blacklist Modal -->
+<div id="linkedinBlacklistModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; overflow-y: auto;">
+  <div style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; border: 1px solid var(--border-color); margin: 2rem auto;">
+    <h2 style="margin-top: 0;">🚫 Blacklist LinkedIn</h2>
+    
+    <div style="margin: 1.5rem 0;">
+      <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Usuários Bloqueados</h3>
+      <div id="linkedinBlacklistUsers" style="margin-bottom: 1rem;"></div>
+      <div style="display: flex; gap: 0.5rem;">
+        <input type="text" id="newLinkedInBlacklistUser" placeholder="Nome do usuário" style="flex: 1; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        <button onclick="addLinkedInBlacklistUser()" style="padding: 0.75rem 1.5rem; background: var(--accent-danger); border: none; border-radius: 6px; color: white; cursor: pointer;">Adicionar</button>
+      </div>
+    </div>
+
+    <div style="margin: 1.5rem 0;">
+      <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Palavras-chave Bloqueadas</h3>
+      <div id="linkedinBlacklistKeywords" style="margin-bottom: 1rem;"></div>
+      <div style="display: flex; gap: 0.5rem;">
+        <input type="text" id="newLinkedInBlacklistKeyword" placeholder="palavra-chave" style="flex: 1; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        <button onclick="addLinkedInBlacklistKeyword()" style="padding: 0.75rem 1.5rem; background: var(--accent-danger); border: none; border-radius: 6px; color: white; cursor: pointer;">Adicionar</button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <button onclick="closeLinkedInBlacklist()" style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+        Fechar
+      </button>
+    </div>
+  </div>
+</div>
+```
+
+Agora vou criar um resumo rápido do que foi implementado, pois já temos toda a estrutura base. Vou criar um documento final com instruções de como adicionar o HTML e JavaScript ao index.html.

@@ -1,0 +1,2111 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HumaniQ Pulse Control</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      /* Base Colors */
+      --bg-body: #050507;
+      --bg-surface: #0f1115;
+      --bg-card: rgba(20, 22, 27, 0.7);
+      --bg-card-hover: rgba(30, 32, 40, 0.8);
+
+      /* Accents */
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.5);
+      --secondary: #8b5cf6;
+      --secondary-glow: rgba(139, 92, 246, 0.5);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.4);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+
+      /* Text */
+      --text-main: #ffffff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* UI */
+      --border-color: rgba(255, 255, 255, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(20, 20, 25, 0.6);
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      --backdrop-blur: blur(12px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+      padding: 1.5rem 2rem;
+      background: var(--glass-bg);
+      backdrop-filter: var(--backdrop-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1::before {
+      content: '';
+      display: block;
+      width: 12px;
+      height: 12px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 15px var(--primary);
+    }
+
+    .brand span {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 4px;
+      margin-left: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      opacity: 0.8;
+    }
+
+    /* BUTTONS */
+    .toggle-btn {
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .toggle-btn:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-btn:active {
+      transform: translateY(0);
+    }
+
+    .toggle-btn.active {
+      border-color: var(--success);
+      color: #fff;
+      background: rgba(16, 185, 129, 0.15);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+    }
+
+    .toggle-btn.instagram-btn {
+      background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 15px rgba(221, 36, 118, 0.3);
+    }
+
+    .toggle-btn.instagram-btn:hover {
+      box-shadow: 0 6px 20px rgba(221, 36, 118, 0.5);
+    }
+
+    .toggle-btn.instagram-btn.connected {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .active .dot {
+      background-color: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    /* CARDS & METRICS */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: var(--backdrop-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .card h3 {
+      margin: 0 0 0.75rem 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card .value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    /* SECTIONS */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 99px;
+      color: #93c5fd;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* LISTS */
+    .post-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .post-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      gap: 1.25rem;
+      transition: all 0.2s ease;
+    }
+
+    .post-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+      transform: translateX(4px);
+    }
+
+    .post-thumb {
+      width: 70px;
+      height: 70px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: #1e1e24;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .post-info {
+      flex: 1;
+    }
+
+    .post-title {
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      line-height: 1.4;
+      font-size: 1rem;
+    }
+
+    .post-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .post-meta a {
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .post-meta a:hover {
+      text-decoration: underline;
+    }
+
+    /* LOGS */
+    .logs-panel {
+      background-color: #0d0e12;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      padding: 1.25rem;
+      height: 500px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .logs-panel::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .logs-panel::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .log-entry {
+      margin-bottom: 0.35rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .log-time {
+      color: var(--text-muted);
+      min-width: 65px;
+      opacity: 0.7;
+    }
+
+    .log-level {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    .level-info {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .level-error {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .level-warn {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .log-msg {
+      color: #cbd5e1;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    /* MODALS */
+    div[id$="Modal"]>div {
+      background: #13151a !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+      backdrop-filter: blur(20px);
+    }
+
+    input {
+      background: rgba(0, 0, 0, 0.3) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: white !important;
+      transition: all 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary) !important;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    /* ANIMATIONS */
+    @keyframes pulse-glow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    .status-logged-in {
+      animation: pulse-glow 2s infinite;
+      border-color: var(--success) !important;
+      background: rgba(16, 185, 129, 0.05) !important;
+    }
+
+    /* SECTION CONTAINERS */
+    .section-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+        text-align: center;
+      }
+
+      .brand h1 {
+        justify-content: center;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1>HumaniQ Pulse</h1>
+        <span>Autonomous Operation Center</span>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <button id="instagramBtn" onclick="showInstructions()" class="toggle-btn instagram-btn">
+          📸 Conectar Instagram
+        </button>
+        <button id="toggleBtn" class="toggle-btn" onclick="toggle()">
+          <div class="dot"></div>
+          <span id="toggleText">Simulação</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Instagram Login Modal -->
+    <div id="instructionsModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 500px; width: 90%; border: 1px solid var(--border-color);">
+        <h2 style="margin-top: 0;">Conectar ao Instagram</h2>
+        <div style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+          <p><strong>📌 Importante:</strong> Suas credenciais são armazenadas <strong>localmente</strong> de forma
+            segura.</p>
+
+          <div style="margin: 1.5rem 0;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Usuário do Instagram</label>
+            <input type="text" id="instagramUsername" placeholder="seu_usuario"
+              style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); font-size: 1rem;">
+          </div>
+
+          <div style="margin: 1.5rem 0;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Senha</label>
+            <input type="password" id="instagramPassword" placeholder="••••••••"
+              style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); font-size: 1rem;">
+          </div>
+
+          <p
+            style="background: rgba(59, 130, 246, 0.1); padding: 0.75rem; border-radius: 6px; margin-top: 1rem; font-size: 0.85rem;">
+            💡 <strong>Dica:</strong> Você só precisa fazer isso <strong>uma vez</strong>. Depois o sistema usa a sessão
+            salva automaticamente!
+          </p>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeInstructions()"
+            style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+            Cancelar
+          </button>
+          <button onclick="proceedToLogin()"
+            style="flex: 1; padding: 0.75rem; background: var(--accent-primary); border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600;">
+            Conectar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="metrics-grid">
+      <div class="card">
+        <h3>Status Instagram <span style="cursor: help; opacity: 0.7;"
+            title="Estado da conexão com sua conta do Instagram">ℹ️</span></h3>
+        <div class="value" id="instagramStatus" style="font-size: 1.2rem;">Verificando...</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Conexão com o
+          Instagram</p>
+      </div>
+      <div class="card">
+        <h3>Modo de Operação <span style="cursor: help; opacity: 0.7;"
+            title="Como o sistema está operando atualmente">ℹ️</span></h3>
+        <div class="value" id="modeValue">Inicializando...</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Autônomo ou
+          Simulado</p>
+      </div>
+      <div class="card">
+        <h3>Posts Gerados <span style="cursor: help; opacity: 0.7;"
+            title="Total de posts criados automaticamente">ℹ️</span></h3>
+        <div class="value" id="postsCount">0</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Conteúdo criado
+          pelo sistema</p>
+      </div>
+      <div class="card">
+        <h3>Última Atividade <span style="cursor: help; opacity: 0.7;"
+            title="Quando o sistema executou pela última vez">ℹ️</span></h3>
+        <div class="value" id="lastRun">Nunca</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Última execução
+          do sistema</p>
+      </div>
+      <div class="card">
+        <h3>Posts na Fila <span style="cursor: help; opacity: 0.7;"
+            title="Posts aguardando para serem publicados">ℹ️</span></h3>
+        <div class="value" id="queueSize">0</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Aguardando
+          publicação</p>
+      </div>
+    </div>
+
+    <!-- LISTENER SECTION -->
+    <div class="section-glass"
+      style="border-top: 1px solid rgba(139, 92, 246, 0.2); box-shadow: 0 0 30px rgba(139, 92, 246, 0.05);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="margin: 0;">🎯 Escuta Ativa Instagram</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0 0 0;">Monitoramento automático e
+            comentários inteligentes</p>
+        </div>
+        <button id="listenerToggleBtn" class="toggle-btn" onclick="toggleListener()" style="min-width: 180px;">
+          <div class="dot"></div>
+          <span id="listenerToggleText">Carregando...</span>
+        </button>
+      </div>
+
+      <!-- SCANNER VISUALIZATION -->
+      <div id="scannerSection"
+        style="display: none; background: rgba(59, 130, 246, 0.05); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid rgba(59, 130, 246, 0.2); text-align: center;">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;">
+          <div class="radar-container" style="position: relative; width: 60px; height: 60px;">
+            <div class="radar-pulse"
+              style="position: absolute; width: 100%; height: 100%; border-radius: 50%; background: var(--accent-primary); opacity: 0.5; animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;">
+            </div>
+            <div class="radar-core"
+              style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; background: white; border-radius: 50%; box-shadow: 0 0 10px var(--accent-primary);">
+            </div>
+          </div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent-primary);">
+            <span id="scannerText">VASCULHANDO INSTAGRAM EM BUSCA DE KEYWORDS...</span>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            Procurando menções a: <span style="color: var(--text-main);">NR01, Riscos Psicossociais, Saúde Mental</span>
+          </div>
+        </div>
+      </div>
+      <style>
+        @keyframes pulse-ring {
+          0% {
+            transform: scale(0.33);
+            opacity: 0.8;
+          }
+
+          80%,
+          100% {
+            opacity: 0;
+          }
+        }
+      </style>
+
+      <!-- Listener Metrics -->
+      <div class="metrics-grid" style="margin-bottom: 1.5rem;">
+        <div class="card">
+          <h3>Posts Encontrados Hoje <span style="cursor: help; opacity: 0.7;"
+              title="Posts relevantes sobre NR01 encontrados nas últimas 24h">ℹ️</span></h3>
+          <div class="value" id="listenerPostsToday">0</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Posts sobre
+            NR01 e riscos psicossociais</p>
+        </div>
+        <div class="card">
+          <h3>Comentários Feitos Hoje <span style="cursor: help; opacity: 0.7;"
+              title="Quantos comentários foram publicados hoje">ℹ️</span></h3>
+          <div class="value" id="listenerCommentsToday">0</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Limite: <span id="listenerMaxComments">10</span>/dia
+          </div>
+          <p style="font-size: 0.7rem; color: rgba(239, 68, 68, 0.8); margin-top: 0.25rem; font-style: italic;">⚠️ Não
+            exceder para evitar bloqueio</p>
+        </div>
+        <div class="card">
+          <h3>Posts Pendentes <span style="cursor: help; opacity: 0.7;"
+              title="Posts aguardando para receber comentário">ℹ️</span></h3>
+          <div class="value" id="listenerPendingPosts">0</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Aguardando
+            comentário automático</p>
+        </div>
+        <div class="card">
+          <h3>Total Monitorados <span style="cursor: help; opacity: 0.7;"
+              title="Total de posts já identificados pelo sistema">ℹ️</span></h3>
+          <div class="value" id="listenerTotalPosts">0</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Todos os
+            posts já encontrados</p>
+        </div>
+      </div>
+
+      <!-- Listener Controls -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <button onclick="scanNow()" class="toggle-btn"
+          style="background: var(--accent-primary); color: white; border: none;">
+          🔍 Buscar Agora
+        </button>
+        <button onclick="showRetroactiveScan()" class="toggle-btn">
+          ⏮️ Varredura Retroativa
+        </button>
+        <button onclick="showListenerConfig()" class="toggle-btn">
+          ⚙️ Configurações
+        </button>
+        <button onclick="showBlacklist()" class="toggle-btn">
+          🚫 Blacklist
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1rem;">
+        <button id="tabPosts" onclick="switchListenerTab('posts')"
+          style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-main); cursor: pointer; border-bottom: 2px solid var(--accent-primary); font-weight: 600;">
+          Posts Monitorados
+        </button>
+        <button id="tabComments" onclick="switchListenerTab('comments')"
+          style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;">
+          Histórico de Comentários
+        </button>
+        <button id="tabNotifications" onclick="switchListenerTab('notifications')"
+          style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;">
+          🔔 Notificações
+        </button>
+      </div>
+
+      <!-- Posts Tab -->
+      <div id="listenerPostsTab" style="display: block;">
+        <div id="listenerPostsList" class="post-list">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+        </div>
+      </div>
+
+      <!-- Comments Tab -->
+      <div id="listenerCommentsTab" style="display: none;">
+        <div id="listenerCommentsList" class="post-list">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+        </div>
+      </div>
+
+      <!-- Notifications Tab -->
+      <div id="listenerNotificationsTab" style="display: none;">
+        <div id="listenerNotificationsList" class="post-list">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Config Modal -->
+    <div id="listenerConfigModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; overflow-y: auto;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; border: 1px solid var(--border-color); margin: 2rem auto;">
+        <h2 style="margin-top: 0;">⚙️ Configurações do Listener</h2>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Delay entre comentários
+            (minutos)</label>
+          <input type="number" id="configDelayComments" min="5" max="120" value="30"
+            style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Limite diário de comentários</label>
+          <input type="number" id="configMaxComments" min="1" max="100" value="10"
+            style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Posts por busca</label>
+          <input type="number" id="configMaxPosts" min="5" max="50" value="20"
+            style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeListenerConfig()"
+            style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+            Cancelar
+          </button>
+          <button onclick="saveListenerConfig()"
+            style="flex: 1; padding: 0.75rem; background: var(--accent-primary); border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600;">
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Retroactive Scan Modal -->
+    <div id="retroactiveScanModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 500px; width: 90%; border: 1px solid var(--border-color);">
+        <h2 style="margin-top: 0;">⏮️ Varredura Retroativa</h2>
+        <p style="color: var(--text-muted);">Buscar posts antigos que mencionam as palavras-chave.</p>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Quantos dias para trás?</label>
+          <input type="number" id="retroactiveDays" min="1" max="180" value="14"
+            style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">⚠️ Varreduras longas podem levar
+            horas devido aos limites do Instagram.</p>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeRetroactiveScan()"
+            style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+            Cancelar
+          </button>
+          <button onclick="startRetroactiveScan()"
+            style="flex: 1; padding: 0.75rem; background: var(--accent-primary); border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600;">
+            Iniciar Varredura
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blacklist Modal -->
+    <div id="blacklistModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; overflow-y: auto;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; border: 1px solid var(--border-color); margin: 2rem auto;">
+        <h2 style="margin-top: 0;">🚫 Blacklist de Concorrentes</h2>
+
+        <div style="margin: 1.5rem 0;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Usuários Bloqueados</h3>
+          <div id="blacklistUsers" style="margin-bottom: 1rem;"></div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="newBlacklistUser" placeholder="@usuario_concorrente"
+              style="flex: 1; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+            <button onclick="addBlacklistUser()"
+              style="padding: 0.75rem 1.5rem; background: var(--accent-danger); border: none; border-radius: 6px; color: white; cursor: pointer;">Adicionar</button>
+          </div>
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Palavras-chave Bloqueadas</h3>
+          <div id="blacklistKeywords" style="margin-bottom: 1rem;"></div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="newBlacklistKeyword" placeholder="produto_concorrente"
+              style="flex: 1; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+            <button onclick="addBlacklistKeyword()"
+              style="padding: 0.75rem 1.5rem; background: var(--accent-danger); border: none; border-radius: 6px; color: white; cursor: pointer;">Adicionar</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeBlacklist()"
+            style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINKEDIN LISTENER SECTION -->
+    <div id="linkedinSection" class="section-glass"
+      style="border-top: 1px solid rgba(10, 102, 194, 0.3); box-shadow: 0 0 30px rgba(10, 102, 194, 0.1);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="margin: 0;">💼 Escuta Ativa LinkedIn</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0 0 0;">Monitoramento profissional B2B
+            -
+            NR01 e Riscos Psicossociais</p>
+        </div>
+        <button id="linkedinToggleBtn" class="toggle-btn" onclick="toggleLinkedIn()" style="min-width: 180px;">
+          <div class="dot"></div>
+          <span id="linkedinToggleText">Carregando...</span>
+        </button>
+        <button id="linkedinConnectionBadge" onclick="showLinkedInLogin()" class="toggle-btn"
+          style="margin-left: 1rem; border: 1px solid var(--border-color); background: transparent; cursor: pointer;">
+          <span id="linkedinConnectionStatus">❓ Verificando</span>
+        </button>
+      </div>
+
+      <!-- LinkedIn Login Button - BEM VISÍVEL -->
+      <div
+        style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(10, 102, 194, 0.1); border-radius: 8px; border: 2px dashed rgba(10, 102, 194, 0.3);">
+        <div style="display: flex; align-items: center; gap: 1rem; justify-content: space-between;">
+          <div>
+            <h3 style="margin: 0; font-size: 1rem;">🔐 Conectar sua Conta LinkedIn</h3>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: var(--text-muted);">
+              Faça login UMA VEZ para ativar o monitoramento automático
+            </p>
+          </div>
+          <button id="linkedinLoginBtn" onclick="showLinkedInLogin()"
+            style="padding: 0.75rem 2rem; background: #0a66c2; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 1rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3); transition: all 0.2s;">
+            🔗 Conectar LinkedIn
+          </button>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.75rem; color: rgba(10, 102, 194, 0.8); font-style: italic;">
+          💡 Dica: Use uma conta profissional dedicada (não sua conta pessoal)
+        </p>
+      </div>
+
+      <!-- LinkedIn Metrics -->
+      <div class="metrics-grid" style="margin-bottom: 1.5rem;">
+        <div class="card">
+          <h3>Posts Encontrados Hoje <span style="cursor: help; opacity: 0.7;"
+              title="Posts sobre NR01 encontrados no LinkedIn">ℹ️</span></h3>
+          <div class="value" id="linkedinPostsToday">0</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Discussões
+            profissionais relevantes</p>
+        </div>
+        <div class="card">
+          <h3>Comentários Feitos Hoje <span style="cursor: help; opacity: 0.7;"
+              title="Comentários publicados hoje">ℹ️</span></h3>
+          <div class="value" id="linkedinCommentsToday">0</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Limite: <span id="linkedinMaxComments">15</span>/dia
+          </div>
+          <p style="font-size: 0.7rem; color: rgba(10, 102, 194, 0.8); margin-top: 0.25rem; font-style: italic;">💼
+            LinkedIn é mais permissivo que Instagram</p>
+        </div>
+        <div class="card">
+          <h3>Posts Pendentes <span style="cursor: help; opacity: 0.7;" title="Posts aguardando comentário">ℹ️</span>
+          </h3>
+          <div class="value" id="linkedinPendingPosts">0</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Aguardando
+            comentário automático</p>
+        </div>
+        <div class="card">
+          <h3>Total Monitorados <span style="cursor: help; opacity: 0.7;" title="Total de posts identificados">ℹ️</span>
+          </h3>
+          <div class="value" id="linkedinTotalPosts">0</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; font-style: italic;">Todos os
+            posts encontrados</p>
+        </div>
+      </div>
+
+      <!-- LinkedIn Controls -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <button onclick="linkedinScanNow()" class="toggle-btn" style="background: #0a66c2; color: white; border: none;">
+          🔍 Buscar Agora
+        </button>
+        <button onclick="showLinkedInConfig()" class="toggle-btn">
+          ⚙️ Configurações
+        </button>
+        <button onclick="showLinkedInBlacklist()" class="toggle-btn">
+          🚫 Blacklist
+        </button>
+        <button onclick="loadLinkedInStatus()" class="toggle-btn">
+          📊 Ver Status
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1rem;">
+        <button id="linkedinTabPosts" onclick="switchLinkedInTab('posts')"
+          style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-main); cursor: pointer; border-bottom: 2px solid #0a66c2; font-weight: 600;">
+          Posts Monitorados
+        </button>
+        <button id="linkedinTabComments" onclick="switchLinkedInTab('comments')"
+          style="padding: 0.75rem 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;">
+          Histórico de Comentários
+        </button>
+      </div>
+
+      <!-- Posts Tab -->
+      <div id="linkedinPostsTab" style="display: block;">
+        <div id="linkedinPostsList" class="post-list">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+        </div>
+      </div>
+
+      <!-- Comments Tab -->
+      <div id="linkedinCommentsTab" style="display: none;">
+        <div id="linkedinCommentsList" class="post-list">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Carregando...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LinkedIn Login Modal -->
+    <div id="linkedinLoginModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:1000; align-items:center; justify-content:center;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 500px; width: 90%; border: 1px solid var(--border-color); box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+        <h2 style="margin-top: 0; color: #0a66c2; display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 2rem;">🔗</span> Conectar ao LinkedIn
+        </h2>
+        <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem 0;">
+          Insira suas credenciais do LinkedIn para ativar o monitoramento automático
+        </p>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">
+            📧 Email do LinkedIn
+          </label>
+          <input type="email" id="linkedinEmail" placeholder="seu@email.com"
+            style="width: 100%; padding: 0.85rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); font-size: 1rem;">
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">
+            🔒 Senha do LinkedIn
+          </label>
+          <input type="password" id="linkedinPassword" placeholder="••••••••"
+            style="width: 100%; padding: 0.85rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); font-size: 1rem;">
+        </div>
+
+        <div
+          style="background: rgba(10, 102, 194, 0.1); padding: 1rem; border-radius: 6px; margin: 1.5rem 0; border-left: 4px solid #0a66c2;">
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-main);">
+            <strong>💡 Importante:</strong>
+          </p>
+          <ul style="margin: 0.5rem 0 0 1.25rem; font-size: 0.85rem; color: var(--text-muted);">
+            <li>Use uma conta profissional dedicada</li>
+            <li>Nunca use sua conta pessoal principal</li>
+            <li>Login necessário apenas UMA VEZ</li>
+            <li>Sistema reconecta automaticamente</li>
+          </ul>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeLinkedInLogin()"
+            style="flex: 1; padding: 0.85rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer; font-weight: 600;">
+            Cancelar
+          </button>
+          <button onclick="proceedLinkedInLogin()"
+            style="flex: 1; padding: 0.85rem; background: #0a66c2; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);">
+            🚀 Conectar Agora
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LinkedIn Config Modal -->
+    <div id="linkedinConfigModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; overflow-y: auto;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; border: 1px solid var(--border-color); margin: 2rem auto;">
+        <h2 style="margin-top: 0;">⚙️ Configurações LinkedIn</h2>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Delay entre comentários
+            (minutos)</label>
+          <input type="number" id="linkedinConfigDelayComments" min="5" max="120" value="30"
+            style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Limite diário de comentários</label>
+          <input type="number" id="linkedinConfigMaxComments" min="1" max="100" value="15"
+            style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeLinkedInConfig()"
+            style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+            Cancelar
+          </button>
+          <button onclick="saveLinkedInConfig()"
+            style="flex: 1; padding: 0.75rem; background: #0a66c2; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 600;">
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LinkedIn Blacklist Modal -->
+    <div id="linkedinBlacklistModal"
+      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; overflow-y: auto;">
+      <div
+        style="background: var(--bg-card); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; border: 1px solid var(--border-color); margin: 2rem auto;">
+        <h2 style="margin-top: 0;">🚫 Blacklist LinkedIn</h2>
+
+        <div style="margin: 1.5rem 0;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Usuários Bloqueados</h3>
+          <div id="linkedinBlacklistUsers" style="margin-bottom: 1rem;"></div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="newLinkedInBlacklistUser" placeholder="Nome do usuário"
+              style="flex: 1; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+            <button onclick="addLinkedInBlacklistUser()"
+              style="padding: 0.75rem 1.5rem; background: var(--accent-danger); border: none; border-radius: 6px; color: white; cursor: pointer;">
+              Adicionar
+            </button>
+          </div>
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Palavras-chave Bloqueadas</h3>
+          <div id="linkedinBlacklistKeywords" style="margin-bottom: 1rem;"></div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="newLinkedInBlacklistKeyword" placeholder="palavra-chave"
+              style="flex: 1; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main);">
+            <button onclick="addLinkedInBlacklistKeyword()"
+              style="padding: 0.75rem 1.5rem; background: var(--accent-danger); border: none; border-radius: 6px; color: white; cursor: pointer;">
+              Adicionar
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button onclick="closeLinkedInBlacklist()"
+            style="flex: 1; padding: 0.75rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); cursor: pointer;">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="content-grid">
+      <section>
+        <h2>
+          Generated Content Queue
+          <span class="badge" id="queueBadge">0</span>
+        </h2>
+        <div id="postsList" class="post-list">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted)">Loading...</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>System Logs</h2>
+        <div id="logsPanel" class="logs-panel">
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Utilities
+    const formatTime = (ts) => {
+      if (!ts) return '-';
+      return new Date(ts * 1000).toLocaleTimeString();
+    };
+
+    const formatFullDate = (ts) => {
+      if (!ts) return '-';
+      return new Date(ts * 1000).toLocaleString();
+    }
+
+    // State
+    let isAuto = false;
+
+    function showInstructions() {
+      document.getElementById('instructionsModal').style.display = 'flex';
+    }
+
+    function closeInstructions() {
+      document.getElementById('instructionsModal').style.display = 'none';
+    }
+
+    function proceedToLogin() {
+      closeInstructions();
+      connectInstagram();
+    }
+
+    async function connectInstagram() {
+      const btn = document.getElementById('instagramBtn');
+      const originalText = btn.innerHTML;
+      const username = document.getElementById('instagramUsername').value.trim();
+      const password = document.getElementById('instagramPassword').value.trim();
+
+      if (!username || !password) {
+        alert('Por favor, preencha usuário e senha');
+        return;
+      }
+
+      btn.innerHTML = '⏳ Conectando...';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('/api/instagram-login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          btn.innerHTML = '✓ Conectado!';
+          // Clear password field
+          document.getElementById('instagramPassword').value = '';
+          setTimeout(() => {
+            checkInstagramSession();
+            load();
+          }, 2000);
+        } else {
+          alert('Erro ao fazer login: ' + (data.error || 'Tente novamente'));
+          btn.innerHTML = originalText;
+        }
+      } catch (e) {
+        alert('Erro de conexão: ' + e.message);
+        btn.innerHTML = originalText;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function checkInstagramSession() {
+      try {
+        const response = await fetch('/api/check-instagram-session');
+        const data = await response.json();
+        const btn = document.getElementById('instagramBtn');
+        const statusDiv = document.getElementById('instagramStatus');
+
+        if (data.logged_in) {
+          btn.classList.add('connected');
+          btn.innerHTML = '✓ Instagram Conectado';
+          statusDiv.innerHTML = '✓ Conectado';
+          statusDiv.style.color = 'var(--accent-success)';
+        } else {
+          btn.classList.remove('connected');
+          btn.innerHTML = '📸 Conectar Instagram';
+          statusDiv.innerHTML = '✗ Desconectado';
+          statusDiv.style.color = 'var(--accent-danger)';
+        }
+      } catch (e) {
+        console.error('Error checking Instagram session:', e);
+        const statusDiv = document.getElementById('instagramStatus');
+        statusDiv.innerHTML = '? Erro';
+        statusDiv.style.color = 'var(--text-muted)';
+      }
+    }
+
+    async function load() {
+      try {
+        const s = await fetch('/api/status').then(r => r.json());
+        const cfg = s.config || {};
+
+        isAuto = cfg.AUTOMATIC_POSTING;
+        const btn = document.getElementById('toggleBtn');
+        const btnText = document.getElementById('toggleText');
+        const modeValue = document.getElementById('modeValue');
+
+        if (isAuto) {
+          btn.classList.add('active');
+          btnText.innerText = 'AUTONOMOUS ACTIVE';
+          modeValue.innerText = 'Autonomous';
+          modeValue.style.color = 'var(--accent-success)';
+        } else {
+          btn.classList.remove('active');
+          btnText.innerText = 'Simulate Mode';
+          modeValue.innerText = 'Simulation';
+          modeValue.style.color = 'var(--accent-warning)';
+        }
+
+        document.getElementById('postsCount').innerText = s.posts;
+        document.getElementById('lastRun').innerText = s.last_run ? formatTime(s.last_run) : 'Never';
+
+        const outbox = await fetch('/api/outbox').then(r => r.json());
+        document.getElementById('queueSize').innerText = outbox.length;
+        document.getElementById('queueBadge').innerText = outbox.length;
+
+        const postsList = document.getElementById('postsList');
+        if (outbox.length === 0) {
+          postsList.innerHTML = '<div style="padding:2rem;text-align:center;color:#475569;border:1px dashed #334155;border-radius:12px;">No pending posts in queue.</div>';
+        } else {
+          postsList.innerHTML = outbox.reverse().map(item => {
+            let imgUrl = '';
+            if (item.image) {
+              const filename = item.image.split('\\').pop().split('/').pop();
+              imgUrl = `/api/posts/${filename}?t=${Date.now()}`;
+            }
+
+            return `
+                        <div class="post-item">
+                            <img src="${imgUrl}" class="post-thumb" alt="Post">
+                            <div class="post-info">
+                                <div class="post-title">${item.title}</div>
+                                <div class="post-meta">Created: ${formatFullDate(item.ts)} • Source: ${item.source}</div>
+                                <div class="post-meta" style="margin-top:4px; font-size:0.75rem; color:#64748b;">${item.text}</div>
+                            </div>
+                        </div>
+                        `;
+          }).join('');
+        }
+
+        const logs = await fetch('/api/logs').then(r => r.json());
+        const logsPanel = document.getElementById('logsPanel');
+        logsPanel.innerHTML = logs.map(l => `
+                    <div class="log-entry">
+                        <div class="log-time">${formatTime(l.ts)}</div>
+                        <div class="log-level level-${l.level}">${l.level}</div>
+                        <div class="log-msg">${l.msg}</div>
+                    </div>
+                `).join('');
+
+        // Check Instagram session
+        checkInstagramSession();
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function toggle() {
+      const btn = document.getElementById('toggleBtn');
+      btn.style.opacity = '0.7';
+      await fetch('/api/toggle', { method: 'POST' });
+      setTimeout(() => {
+        load();
+        btn.style.opacity = '1';
+      }, 1000);
+    }
+
+    load();
+    setInterval(load, 5000);
+
+    // ===== LISTENER FUNCTIONS =====
+
+    let listenerCurrentTab = 'posts';
+
+    async function toggleListener() {
+      const btn = document.getElementById('listenerToggleBtn');
+      btn.style.opacity = '0.7';
+
+      try {
+        const response = await fetch('/api/listener/toggle', { method: 'POST' });
+        const data = await response.json();
+
+        setTimeout(() => {
+          loadListenerData();
+          btn.style.opacity = '1';
+        }, 1000);
+      } catch (e) {
+        console.error('Error toggling listener:', e);
+        btn.style.opacity = '1';
+      }
+    }
+
+    async function loadListenerData() {
+      try {
+        // Load status
+        const status = await fetch('/api/listener/status').then(r => r.json());
+
+        const btn = document.getElementById('listenerToggleBtn');
+        const btnText = document.getElementById('listenerToggleText');
+
+        if (status.enabled) {
+          btn.classList.add('active');
+          btnText.innerText = 'ATIVO';
+        } else {
+          btn.classList.remove('active');
+          btnText.innerText = 'Desativado';
+        }
+
+        // Toggle Scanner Visualization
+        const scannerSection = document.getElementById('scannerSection');
+        if (status.is_scanning) {
+          scannerSection.style.display = 'block';
+        } else {
+          scannerSection.style.display = 'none';
+        }
+
+        // Update metrics
+        document.getElementById('listenerCommentsToday').innerText = status.comments_today || 0;
+        document.getElementById('listenerMaxComments').innerText = status.max_comments_per_day || 10;
+        document.getElementById('listenerPendingPosts').innerText = status.pending_posts || 0;
+        document.getElementById('listenerTotalPosts').innerText = status.total_monitored_posts || 0;
+
+        // Load posts
+        const postsData = await fetch('/api/listener/posts?limit=20').then(r => r.json());
+        const posts = postsData.posts || [];
+
+        // Count posts from today
+        const today = new Date().setHours(0, 0, 0, 0);
+        const postsToday = posts.filter(p => {
+          const postDate = new Date(p.found_at).setHours(0, 0, 0, 0);
+          return postDate === today;
+        });
+        document.getElementById('listenerPostsToday').innerText = postsToday.length;
+
+        // Render posts list
+        const postsList = document.getElementById('listenerPostsList');
+        if (posts.length === 0) {
+          postsList.innerHTML = '<div style="padding:2rem;text-align:center;color:#475569;border:1px dashed #334155;border-radius:12px;">Nenhum post monitorado ainda.</div>';
+        } else {
+          postsList.innerHTML = posts.map(post => `
+            <div class="post-item">
+              <div class="post-info" style="flex: 1;">
+                <div class="post-title">@${post.username}</div>
+                <div class="post-meta">${post.caption.substring(0, 150)}${post.caption.length > 150 ? '...' : ''}</div>
+                <div class="post-meta" style="margin-top:4px;">
+                  Keywords: ${post.keywords_found.join(', ')} • 
+                  ${post.commented ? '✅ Comentado' : '⏳ Pendente'} •
+                  <a href="${post.url}" target="_blank" style="color: var(--accent-primary);">Ver post</a>
+                </div>
+              </div>
+              ${!post.commented ? `
+                <button onclick="commentOnPost('${post.id}')" style="padding: 0.5rem 1rem; background: var(--accent-primary); border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 0.85rem;">
+                  Comentar
+                </button>
+              ` : ''}
+            </div>
+          `).join('');
+        }
+
+        // Load comments
+        const commentsData = await fetch('/api/listener/comments?limit=20').then(r => r.json());
+        const comments = commentsData.comments || [];
+
+        const commentsList = document.getElementById('listenerCommentsList');
+        if (comments.length === 0) {
+          commentsList.innerHTML = '<div style="padding:2rem;text-align:center;color:#475569;border:1px dashed #334155;border-radius:12px;">Nenhum comentário feito ainda.</div>';
+        } else {
+          commentsList.innerHTML = comments.map(comment => `
+            <div class="post-item">
+              <div class="post-info">
+                <div class="post-title">${comment.comment_text}</div>
+                <div class="post-meta">
+                  Template: ${comment.template_used || 'N/A'} • 
+                  ${new Date(comment.created_at).toLocaleString()} •
+                  <a href="${comment.post_url}" target="_blank" style="color: var(--accent-primary);">Ver post</a>
+                </div>
+                <div class="post-meta" style="margin-top:4px; color: ${comment.status === 'success' ? 'var(--accent-success)' : 'var(--accent-danger)'};">
+                  Status: ${comment.status}
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Load config
+        const config = await fetch('/api/listener/config').then(r => r.json());
+        if (config.config) {
+          document.getElementById('configDelayComments').value = Math.floor(config.config.delay_between_comments / 60) || 30;
+          document.getElementById('configMaxComments').value = config.config.max_comments_per_day || 10;
+          document.getElementById('configMaxPosts').value = config.config.max_posts_per_search || 20;
+        }
+
+      } catch (e) {
+        console.error('Error loading listener data:', e);
+      }
+    }
+
+    function switchListenerTab(tab) {
+      listenerCurrentTab = tab;
+
+      const tabPosts = document.getElementById('tabPosts');
+      const tabComments = document.getElementById('tabComments');
+      const tabNotifications = document.getElementById('tabNotifications');
+      const postsTab = document.getElementById('listenerPostsTab');
+      const commentsTab = document.getElementById('listenerCommentsTab');
+      const notificationsTab = document.getElementById('listenerNotificationsTab');
+
+      // Reset all tabs
+      [tabPosts, tabComments, tabNotifications].forEach(t => {
+        t.style.borderBottomColor = 'transparent';
+        t.style.color = 'var(--text-muted)';
+        t.style.fontWeight = '400';
+      });
+      [postsTab, commentsTab, notificationsTab].forEach(t => t.style.display = 'none');
+
+      // Activate selected tab
+      if (tab === 'posts') {
+        tabPosts.style.borderBottomColor = 'var(--accent-primary)';
+        tabPosts.style.color = 'var(--text-main)';
+        tabPosts.style.fontWeight = '600';
+        postsTab.style.display = 'block';
+      } else if (tab === 'comments') {
+        tabComments.style.borderBottomColor = 'var(--accent-primary)';
+        tabComments.style.color = 'var(--text-main)';
+        tabComments.style.fontWeight = '600';
+        commentsTab.style.display = 'block';
+      } else if (tab === 'notifications') {
+        tabNotifications.style.borderBottomColor = 'var(--accent-primary)';
+        tabNotifications.style.color = 'var(--text-main)';
+        tabNotifications.style.fontWeight = '600';
+        notificationsTab.style.display = 'block';
+        loadNotifications(); // Load notifications when tab is opened
+      }
+    }
+
+    async function scanNow() {
+      if (!confirm('Iniciar busca manual por posts agora?')) return;
+
+      try {
+        const response = await fetch('/api/listener/scan-now', { method: 'POST' });
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ Busca iniciada! Verifique os logs para acompanhar o progresso.');
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    function showRetroactiveScan() {
+      document.getElementById('retroactiveScanModal').style.display = 'flex';
+    }
+
+    function closeRetroactiveScan() {
+      document.getElementById('retroactiveScanModal').style.display = 'none';
+    }
+
+    async function startRetroactiveScan() {
+      const days = parseInt(document.getElementById('retroactiveDays').value);
+
+      if (!days || days < 1) {
+        alert('Por favor, insira um número válido de dias.');
+        return;
+      }
+
+      if (!confirm(`Iniciar varredura retroativa de ${days} dias? Isso pode levar bastante tempo.`)) return;
+
+      try {
+        const response = await fetch('/api/listener/scan-retroactive', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ days })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ ' + data.message + ' Acompanhe o progresso nos logs.');
+          closeRetroactiveScan();
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    function showListenerConfig() {
+      document.getElementById('listenerConfigModal').style.display = 'flex';
+    }
+
+    function closeListenerConfig() {
+      document.getElementById('listenerConfigModal').style.display = 'none';
+    }
+
+    async function saveListenerConfig() {
+      const delayMinutes = parseInt(document.getElementById('configDelayComments').value);
+      const maxComments = parseInt(document.getElementById('configMaxComments').value);
+      const maxPosts = parseInt(document.getElementById('configMaxPosts').value);
+
+      try {
+        const response = await fetch('/api/listener/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            config: {
+              delay_between_comments: delayMinutes * 60,
+              max_comments_per_day: maxComments,
+              max_posts_per_search: maxPosts
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ Configurações salvas!');
+          closeListenerConfig();
+          loadListenerData();
+        } else {
+          alert('❌ Erro ao salvar: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    async function showBlacklist() {
+      document.getElementById('blacklistModal').style.display = 'flex';
+      await loadBlacklist();
+    }
+
+    function closeBlacklist() {
+      document.getElementById('blacklistModal').style.display = 'none';
+    }
+
+    async function loadBlacklist() {
+      try {
+        const blacklist = await fetch('/api/listener/blacklist').then(r => r.json());
+
+        const usersDiv = document.getElementById('blacklistUsers');
+        const keywordsDiv = document.getElementById('blacklistKeywords');
+
+        if (blacklist.usernames && blacklist.usernames.length > 0) {
+          usersDiv.innerHTML = blacklist.usernames.map(user => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-body); border-radius: 6px; margin-bottom: 0.5rem;">
+              <span>@${user}</span>
+              <button onclick="removeBlacklistUser('${user}')" style="padding: 0.25rem 0.75rem; background: var(--accent-danger); border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 0.85rem;">Remover</button>
+            </div>
+          `).join('');
+        } else {
+          usersDiv.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9rem;">Nenhum usuário bloqueado</div>';
+        }
+
+        if (blacklist.keywords && blacklist.keywords.length > 0) {
+          keywordsDiv.innerHTML = blacklist.keywords.map(keyword => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-body); border-radius: 6px; margin-bottom: 0.5rem;">
+              <span>${keyword}</span>
+              <button onclick="removeBlacklistKeyword('${keyword}')" style="padding: 0.25rem 0.75rem; background: var(--accent-danger); border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 0.85rem;">Remover</button>
+            </div>
+          `).join('');
+        } else {
+          keywordsDiv.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma palavra-chave bloqueada</div>';
+        }
+      } catch (e) {
+        console.error('Error loading blacklist:', e);
+      }
+    }
+
+    async function addBlacklistUser() {
+      const input = document.getElementById('newBlacklistUser');
+      const username = input.value.trim().replace('@', '');
+
+      if (!username) {
+        alert('Por favor, insira um nome de usuário.');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/listener/blacklist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          input.value = '';
+          await loadBlacklist();
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    async function addBlacklistKeyword() {
+      const input = document.getElementById('newBlacklistKeyword');
+      const keyword = input.value.trim();
+
+      if (!keyword) {
+        alert('Por favor, insira uma palavra-chave.');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/listener/blacklist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          input.value = '';
+          await loadBlacklist();
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    async function removeBlacklistUser(username) {
+      if (!confirm(`Remover @${username} da blacklist?`)) return;
+
+      try {
+        const response = await fetch('/api/listener/blacklist', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          await loadBlacklist();
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    async function removeBlacklistKeyword(keyword) {
+      if (!confirm(`Remover "${keyword}" da blacklist?`)) return;
+
+      try {
+        const response = await fetch('/api/listener/blacklist', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          await loadBlacklist();
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    async function commentOnPost(postId) {
+      if (!confirm('Comentar neste post agora?')) return;
+
+      try {
+        const response = await fetch('/api/listener/comment-manual', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post_id: postId })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ ' + data.message);
+          loadListenerData();
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+        }
+      } catch (e) {
+        alert('❌ Erro de conexão: ' + e.message);
+      }
+    }
+
+    async function loadNotifications() {
+      try {
+        const response = await fetch('/api/listener/notifications?limit=20');
+        const data = await response.json();
+        const notifications = data.notifications || [];
+
+        const notificationsList = document.getElementById('listenerNotificationsList');
+
+        if (notifications.length === 0) {
+          notificationsList.innerHTML = '<div style="padding:2rem;text-align:center;color:#475569;border:1px dashed #334155;border-radius:12px;">Nenhuma notificação ainda.</div>';
+        } else {
+          notificationsList.innerHTML = notifications.map(notif => `
+            <div class="post-item" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(168, 85, 247, 0.05));">
+              <div class="post-info" style="flex: 1;">
+                <div class="post-title" style="display: flex; align-items: center; gap: 0.5rem;">
+                  🔔 Comentário Postado
+                  <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">
+                    ${new Date(notif.timestamp).toLocaleString()}
+                  </span>
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem;">
+                  <strong>Post de:</strong> @${notif.username || 'desconhecido'}
+                </div>
+                <div class="post-meta">
+                  <strong>Keywords:</strong> ${(notif.keywords || []).join(', ')}
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem; padding: 0.75rem; background: var(--bg-body); border-radius: 6px;">
+                  💬 "${notif.comment_text ? notif.comment_text.substring(0, 150) : ''}${notif.comment_text && notif.comment_text.length > 150 ? '...' : ''}"
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem;">
+                  <a href="${notif.post_url}" target="_blank" style="color: var(--accent-primary); font-weight: 600; text-decoration: none;">
+                    🔗 Ver Post no Instagram →
+                  </a>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        console.error('Error loading notifications:', e);
+        document.getElementById('listenerNotificationsList').innerHTML =
+          '<div style="padding:2rem;text-align:center;color:var(--accent-danger);">Erro ao carregar notificações</div>';
+      }
+    }
+
+    // Load listener data on page load and refresh
+    loadListenerData();
+    setInterval(loadListenerData, 10000); // Refresh every 10 seconds
+
+    // ===== LINKEDIN FUNCTIONS =====
+
+    function showLinkedInLogin() {
+      document.getElementById('linkedinLoginModal').style.display = 'flex';
+    }
+
+    function closeLinkedInLogin() {
+      document.getElementById('linkedinLoginModal').style.display = 'none';
+    }
+
+    async function proceedLinkedInLogin() {
+      const email = document.getElementById('linkedinEmail').value;
+      const password = document.getElementById('linkedinPassword').value;
+
+      if (!email || !password) {
+        alert('Por favor, preencha email e senha');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/linkedin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ Login realizado com sucesso! Conexão permanente ativada.');
+          closeLinkedInLogin();
+          loadLinkedInStatus();
+        } else {
+          alert('❌ Erro ao fazer login: ' + (data.error || 'Erro desconhecido'));
+        }
+      } catch (e) {
+        alert('❌ Erro ao conectar: ' + e.message);
+      }
+    }
+
+    async function toggleLinkedIn() {
+      try {
+        const response = await fetch('/api/linkedin/toggle', { method: 'POST' });
+        const data = await response.json();
+
+        if (data.ok) {
+          loadLinkedInStatus();
+        }
+      } catch (e) {
+        console.error('Error toggling LinkedIn:', e);
+      }
+    }
+
+    async function linkedinScanNow() {
+      try {
+        const response = await fetch('/api/linkedin/scan-now', { method: 'POST' });
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ Busca iniciada! Aguarde 1-2 minutos e verifique os posts encontrados.');
+        } else {
+          alert('❌ Erro: ' + (data.error || 'Erro desconhecido'));
+        }
+      } catch (e) {
+        alert('❌ Erro ao iniciar busca: ' + e.message);
+      }
+    }
+
+    function showLinkedInConfig() {
+      document.getElementById('linkedinConfigModal').style.display = 'flex';
+    }
+
+    function closeLinkedInConfig() {
+      document.getElementById('linkedinConfigModal').style.display = 'none';
+    }
+
+    async function saveLinkedInConfig() {
+      const delay = document.getElementById('linkedinConfigDelayComments').value;
+      const maxComments = document.getElementById('linkedinConfigMaxComments').value;
+
+      try {
+        const response = await fetch('/api/linkedin/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            config: {
+              delay_between_comments: parseInt(delay) * 60,
+              max_comments_per_day: parseInt(maxComments)
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.ok || data.config) {
+          alert('✅ Configurações salvas com sucesso!');
+          closeLinkedInConfig();
+        }
+      } catch (e) {
+        alert('❌ Erro ao salvar: ' + e.message);
+      }
+    }
+
+    function showLinkedInBlacklist() {
+      document.getElementById('linkedinBlacklistModal').style.display = 'flex';
+      loadLinkedInBlacklist();
+    }
+
+    function closeLinkedInBlacklist() {
+      document.getElementById('linkedinBlacklistModal').style.display = 'none';
+    }
+
+    async function loadLinkedInBlacklist() {
+      try {
+        const response = await fetch('/api/linkedin/blacklist');
+        const data = await response.json();
+
+        // Render users
+        const usersDiv = document.getElementById('linkedinBlacklistUsers');
+        usersDiv.innerHTML = (data.users || []).map(user =>
+          `<div style="padding:0.5rem;background:var(--bg-body);border-radius:4px;margin-bottom:0.5rem;">
+            ${user}
+            <button onclick="removeLinkedInBlacklistUser('${user}')" style="float:right;background:var(--accent-danger);color:white;border:none;padding:0.25rem 0.5rem;border-radius:4px;cursor:pointer;">Remover</button>
+          </div>`
+        ).join('') || '<p style="color:var(--text-muted);">Nenhum usuário bloqueado</p>';
+
+        // Render keywords
+        const keywordsDiv = document.getElementById('linkedinBlacklistKeywords');
+        keywordsDiv.innerHTML = (data.keywords || []).map(kw =>
+          `<div style="padding:0.5rem;background:var(--bg-body);border-radius:4px;margin-bottom:0.5rem;">
+            ${kw}
+            <button onclick="removeLinkedInBlacklistKeyword('${kw}')" style="float:right;background:var(--accent-danger);color:white;border:none;padding:0.25rem 0.5rem;border-radius:4px;cursor:pointer;">Remover</button>
+          </div>`
+        ).join('') || '<p style="color:var(--text-muted);">Nenhuma palavra-chave bloqueada</p>';
+      } catch (e) {
+        console.error('Error loading LinkedIn blacklist:', e);
+      }
+    }
+
+    async function addLinkedInBlacklistUser() {
+      const user = document.getElementById('newLinkedInBlacklistUser').value;
+      if (!user) return;
+
+      try {
+        await fetch('/api/linkedin/blacklist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user })
+        });
+
+        document.getElementById('newLinkedInBlacklistUser').value = '';
+        loadLinkedInBlacklist();
+      } catch (e) {
+        alert('Erro ao adicionar: ' + e.message);
+      }
+    }
+
+    async function addLinkedInBlacklistKeyword() {
+      const keyword = document.getElementById('newLinkedInBlacklistKeyword').value;
+      if (!keyword) return;
+
+      try {
+        await fetch('/api/linkedin/blacklist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword })
+        });
+
+        document.getElementById('newLinkedInBlacklistKeyword').value = '';
+        loadLinkedInBlacklist();
+      } catch (e) {
+        alert('Erro ao adicionar: ' + e.message);
+      }
+    }
+
+    async function removeLinkedInBlacklistUser(user) {
+      try {
+        await fetch('/api/linkedin/blacklist', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user })
+        });
+
+        loadLinkedInBlacklist();
+      } catch (e) {
+        alert('Erro ao remover: ' + e.message);
+      }
+    }
+
+    async function removeLinkedInBlacklistKeyword(keyword) {
+      try {
+        await fetch('/api/linkedin/blacklist', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword })
+        });
+
+        loadLinkedInBlacklist();
+      } catch (e) {
+        alert('Erro ao remover: ' + e.message);
+      }
+    }
+
+    function switchLinkedInTab(tab) {
+      const tabPosts = document.getElementById('linkedinTabPosts');
+      const tabComments = document.getElementById('linkedinTabComments');
+      const postsTab = document.getElementById('linkedinPostsTab');
+      const commentsTab = document.getElementById('linkedinCommentsTab');
+
+      [tabPosts, tabComments].forEach(t => {
+        t.style.borderBottomColor = 'transparent';
+        t.style.color = 'var(--text-muted)';
+        t.style.fontWeight = '400';
+      });
+      [postsTab, commentsTab].forEach(t => t.style.display = 'none');
+
+      if (tab === 'posts') {
+        tabPosts.style.borderBottomColor = '#0a66c2';
+        tabPosts.style.color = 'var(--text-main)';
+        tabPosts.style.fontWeight = '600';
+        postsTab.style.display = 'block';
+        loadLinkedInPosts();
+      } else if (tab === 'comments') {
+        tabComments.style.borderBottomColor = '#0a66c2';
+        tabComments.style.color = 'var(--text-main)';
+        tabComments.style.fontWeight = '600';
+        commentsTab.style.display = 'block';
+        loadLinkedInComments();
+      }
+    }
+
+    async function loadLinkedInStatus() {
+      try {
+        const response = await fetch('/api/linkedin/status');
+        const data = await response.json();
+
+        // Update toggle button
+        const toggleBtn = document.getElementById('linkedinToggleBtn');
+        const toggleText = document.getElementById('linkedinToggleText');
+
+        if (data.enabled) {
+          toggleBtn.classList.add('active');
+          toggleText.textContent = 'ATIVO';
+
+          if (data.is_scanning) {
+            toggleText.textContent = 'VASCULHANDO...';
+            document.getElementById('linkedinSection').classList.add('status-scanning');
+            document.getElementById('linkedinSection').classList.remove('status-logged-in');
+          } else if (data.logged_in) {
+            document.getElementById('linkedinSection').classList.add('status-logged-in');
+            document.getElementById('linkedinSection').classList.remove('status-scanning');
+          } else {
+            document.getElementById('linkedinSection').classList.remove('status-logged-in');
+            document.getElementById('linkedinSection').classList.remove('status-scanning');
+          }
+
+        } else {
+          toggleBtn.classList.remove('active');
+          toggleText.textContent = 'DESATIVADO';
+          document.getElementById('linkedinSection').classList.remove('status-logged-in');
+          document.getElementById('linkedinSection').classList.remove('status-scanning');
+        }
+
+        // Update metrics
+        document.getElementById('linkedinCommentsToday').textContent = data.comments_today || 0;
+        document.getElementById('linkedinMaxComments').textContent = data.max_comments_per_day || 15;
+        document.getElementById('linkedinPendingPosts').textContent = data.pending_posts || 0;
+        document.getElementById('linkedinTotalPosts').textContent = data.total_monitored_posts || 0;
+
+        // Update Connection Badge (NEW)
+        const badge = document.getElementById('linkedinConnectionBadge');
+        const badgeText = document.getElementById('linkedinConnectionStatus');
+
+        if (data.logged_in) {
+          badge.style.borderColor = 'var(--accent-success)';
+          badge.style.color = 'var(--accent-success)';
+          badge.style.background = 'rgba(16, 185, 129, 0.1)';
+          badgeText.textContent = '🟢 Online';
+          // Disable click if online (optional, or keep it to allow re-login)
+          badge.onclick = null;
+        } else {
+          badge.style.borderColor = 'var(--accent-danger)';
+          badge.style.color = 'var(--accent-danger)';
+          badge.style.background = 'rgba(239, 68, 68, 0.1)';
+          badgeText.textContent = '🔴 Offline (Clique para conectar)';
+          badge.onclick = showLinkedInLogin;
+        }
+
+        // Load posts
+        loadLinkedInPosts();
+      } catch (e) {
+        console.error('Error loading LinkedIn status:', e);
+      }
+    }
+
+    async function loadLinkedInPosts() {
+      try {
+        const response = await fetch('/api/linkedin/posts?limit=20');
+        const data = await response.json();
+        const posts = data.posts || [];
+
+        const postsList = document.getElementById('linkedinPostsList');
+
+        if (posts.length === 0) {
+          postsList.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-muted);border:1px dashed var(--border-color);border-radius:12px;">Nenhum post encontrado ainda. Clique em "Buscar Agora" para iniciar.</div>';
+        } else {
+          postsList.innerHTML = posts.map(post => `
+            <div class="post-item">
+              <div class="post-info" style="flex: 1;">
+                <div class="post-title">${post.author || 'Usuário LinkedIn'}</div>
+                <div class="post-meta" style="margin-top: 0.5rem;">
+                  <strong>Keywords:</strong> ${(post.keywords_found || []).join(', ')}
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem; padding: 0.75rem; background: var(--bg-body); border-radius: 6px;">
+                  "${post.text ? post.text.substring(0, 200) : ''}${post.text && post.text.length > 200 ? '...' : ''}"
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem;">
+                  <a href="${post.url}" target="_blank" style="color: #0a66c2; font-weight: 600; text-decoration: none;">
+                    🔗 Ver Post no LinkedIn →
+                  </a>
+                </div>
+              </div>
+              <div style="padding-left: 1rem;">
+                ${post.commented ?
+              '<span style="color: var(--accent-success); font-size: 2rem;">✅</span>' :
+              '<span style="color: var(--text-muted); font-size: 2rem;">⏳</span>'
+            }
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        console.error('Error loading LinkedIn posts:', e);
+      }
+    }
+
+    async function loadLinkedInComments() {
+      try {
+        const response = await fetch('/api/linkedin/comments?limit=20');
+        const data = await response.json();
+        const comments = data.comments || [];
+
+        const commentsList = document.getElementById('linkedinCommentsList');
+
+        if (comments.length === 0) {
+          commentsList.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-muted);border:1px dashed var(--border-color);border-radius:12px;">Nenhum comentário ainda.</div>';
+        } else {
+          commentsList.innerHTML = comments.map(comment => `
+            <div class="post-item">
+              <div class="post-info" style="flex: 1;">
+                <div class="post-title">Comentário no LinkedIn</div>
+                <div class="post-meta" style="margin-top: 0.5rem; padding: 0.75rem; background: var(--bg-body); border-radius: 6px;">
+                  💬 "${comment.comment_text ? comment.comment_text.substring(0, 200) : ''}"
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem;">
+                  <strong>Status:</strong> ${comment.status}
+                </div>
+                <div class="post-meta" style="margin-top: 0.5rem;">
+                  <a href="${comment.post_url}" target="_blank" style="color: #0a66c2; font-weight: 600; text-decoration: none;">
+                    🔗 Ver Post no LinkedIn →
+                  </a>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        console.error('Error loading LinkedIn comments:', e);
+      }
+    }
+
+    // Load LinkedIn status on page load
+    loadLinkedInStatus();
+    setInterval(loadLinkedInStatus, 15000); // Refresh every 15 seconds
+
+  </script>
+</body>
+
+</html>

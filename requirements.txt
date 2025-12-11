@@ -1,0 +1,6 @@
+flask
+instagrapi
+reportlab
+Pillow
+linkedin-api
+playwright
